@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0" />
+    <title>ZINGOX MATCH - Platform</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;900&display=swap');
+        
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        :root {
+            --bg-dark: #0f172a;      
+            --container-bg: #1e293b; 
+            --accent-blue: #0ea5e9;   
+            --accent-orange: #f59e0b; 
+            --border-color: #334155; 
+            --white: #FFFFFF;
+            --error-red: #ef4444;
+        }
+
+        body {
+            background: var(--bg-dark);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex; justify-content: center; align-items: flex-start;
+            min-height: 100vh; color: var(--white); padding: 20px 10px;
+            overflow-x: hidden;
+        }
+
+        /* --- تنسيقات الصفحة الأولى (Login) --- */
+        #loginWrapper { width: 100%; max-width: 400px; display: block; }
+        .container-login {
+            background: var(--container-bg); padding: 20px; border-radius: 25px;
+            border: 1px solid var(--border-color); width: 100%;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .header h1 { text-align: center; margin-bottom: 20px; font-weight: 900; font-size: 24px; font-family: 'Poppins', sans-serif; }
+        .section { background: rgba(15, 23, 42, 0.5); padding: 15px; border-radius: 15px; margin-bottom: 12px; border: 1px solid var(--border-color); position: relative; }
+        label { font-weight: 600; color: var(--accent-blue); font-size: 11px; display: block; margin-bottom: 8px; text-transform: uppercase; }
+        select, input { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-dark); color: white; outline: none; }
+        
+        .pass-wrapper { position: relative; }
+        .toggle-password { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); cursor: pointer; background: none; border: none; color: var(--accent-blue); font-size: 18px; z-index: 10; }
+        input[type="password"], input[type="text"] { padding-left: 45px; }
+
+        .btn-analyze { width: 100%; background: var(--accent-blue); color: white; border: none; padding: 15px; border-radius: 12px; font-weight: 700; cursor: pointer; margin-top: 10px; }
+        #errorMsg { color: var(--error-red); font-size: 12px; margin-bottom: 10px; text-align: center; display: none; font-weight: bold; }
+
+        .alert-box-login { margin-top: 20px; padding: 15px; border-radius: 15px; border: 1.5px solid #b45309; background: #16100a; text-align: right; }
+        .alert-title-login { color: var(--accent-orange); font-weight: 700; font-size: 14px; margin-bottom: 10px; }
+        .alert-text-login { font-size: 11px; line-height: 1.6; color: #d1d5db; }
+        .highlight-pass { display: block; font-size: 22px; color: #fbbf24; font-weight: 900; text-align: center; margin-top: 10px; letter-spacing: 1px; text-shadow: 0 0 10px rgba(251, 191, 36, 0.3); }
+
+        #successModal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 9999; justify-content: center; align-items: center; padding: 20px; }
+        .modal-content { background: var(--container-bg); border: 2px solid #2ecc71; padding: 25px; border-radius: 25px; text-align: center; width: 100%; max-width: 340px; }
+        .btn-go { background: #2ecc71; color: white; border: none; padding: 14px; border-radius: 10px; margin-top: 20px; cursor: pointer; font-weight: 900; width: 100%; }
+
+        /* --- تنسيقات الصفحة الثانية (Script) --- */
+        #scriptWrapper { width: 95%; max-width: 380px; display: none; position: relative; margin-top: 130px; margin-bottom: 30px; }
+        .container-script { background-color: #1e293b; padding: 15px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 1px solid #334155; }
+
+        #notification-area { position: absolute; top: -120px; left: 0; width: 100%; display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+        .toast-msg { background: rgba(15, 23, 42, 0.9); border: 1px solid #334155; padding: 8px 12px; border-radius: 10px; font-size: 11px; margin-bottom: 5px; display: flex; justify-content: space-between; width: 98%; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; } }
+
+        .alert-box-script { border: 1.5px solid #ef4444; background-color: #1a1010; padding: 12px; border-radius: 12px; margin-bottom: 15px; }
+        .alert-header-script { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+        .alert-title-script { color: #ef4444; font-weight: bold; font-size: 14px; }  
+        .alert-icon-script { color: #ef4444; border: 1.5px solid #ef4444; border-radius: 50%; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; }
+
+        #loading-container { display: block; margin-bottom: 20px; text-align: center; }
+        .loading-text { font-size: 11px; color: #38bdf8; margin-bottom: 6px; display: block; font-weight: bold; }
+        .progress-bar { width: 100%; height: 8px; background-color: #0f172a; border-radius: 10px; overflow: hidden; border: 1px solid #334155; }
+        .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #ef4444, #f87171); transition: width 0s linear; }
+
+        .game-area { display: flex; gap: 10px; justify-content: center; align-items: center; margin-bottom: 20px; }  
+        .grid { display: grid; grid-template-rows: repeat(5, 1fr); gap: 8px; }  
+        .row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }  
+        .circle { width: 40px; height: 40px; background-color: #334155; border-radius: 50%; border: 2px solid #475569; transition: 0.3s; }  
+        .selected { background-color: #ef4444 !important; box-shadow: 0 0 15px #ef4444; border-color: #fff !important; transform: scale(1.1); background-image: url('https://cdn-icons-png.flaticon.com/512/415/415733.png'); background-size: 70%; background-repeat: no-repeat; background-position: center; }  
+        .multipliers { display: flex; flex-direction: column; justify-content: space-between; height: 235px; }  
+        .mult-item { font-size: 11px; color: #94a3b8; padding: 6px; background: #0f172a; border-radius: 6px; min-width: 50px; text-align: center; }  
+        .mult-item.active { background-color: #ef4444; color: #fff; border: 1px solid #fff; }  
+
+        .button-group { display: flex; flex-direction: column; gap: 10px; }  
+        .btn { width: 100%; padding: 15px; border: none; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.2s; }  
+        .btn-next { background-color: #ef4444; color: white; }  
+        .btn-next:disabled { background-color: #1e293b; color: #475569; cursor: not-allowed; }
+        .btn-reset { background-color: #ffffff; color: #0f172a; }
+    </style>
+</head>
+<body>
+
+<div id="loginWrapper">
+    <div class="container-login">
+        <div class="header"><h1>ZINGOX MATCH</h1></div>
+        <div class="section">
+            <label>🆔 ACCOUNT ID</label>
+            <input type="number" id="userId" placeholder="Enter your ID..." />
+        </div>
+        <div class="section">
+            <label>🔑 PASSWORD</label>
+            <div class="pass-wrapper">
+                <input type="password" id="userPass" placeholder="Enter password..." />
+                <button type="button" class="toggle-password" onclick="togglePass()">👁️</button>
+            </div>
+        </div>
+        <div class="section">
+            <label>📱 SELECT PLATFORM</label>
+            <select id="userPlatform">
+                <option>1xbet</option>
+                <option>Linebet</option>
+            </select>
+        </div>
+        <div id="errorMsg">كلمة السر غير صحيحة!</div>
+        <button class="btn-analyze" onclick="validateAndLogin()">تسجيل دخول</button>
+        <div class="alert-box-login">
+            <div class="alert-title-login">⚠️ تنبيه هام جداً</div>
+            <div class="alert-text-login">
+                لضمان تفعيل السكريبت والوصول إلى كافة المزايا، يرجى التأكد من الشروط التالية:<br />
+                • أن يكون حسابك مسجلاً باستخدام كود البرومو الخاص بنا: <b>ZINGOBET50</b>.<br />
+                • كلمة السر هي: <span class="highlight-pass">ZINGOBET50</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="successModal">
+    <div class="modal-content">
+        <h2 style="color: #2ecc71;">✅ تم تسجيل بنجاح</h2>
+        <p id="successMsg" style="color:#fff; margin: 15px 0;"></p>
+        <button class="btn-go" onclick="showScriptPage()">دخول للسكريبت</button>
+    </div>
+</div>
+
+<div id="scriptWrapper">
+    <div id="notification-area"></div>
+    <div class="container-script">
+        <div class="alert-box-script">  
+            <div class="alert-header-script">
+                <div class="alert-icon-script">!</div>
+                <span class="alert-title-script">تنبيه البرومو كود</span>
+            </div>
+            <div class="alert-text-login">
+                لضمان دقة التوقعات بنسبة 98%، يجب أن يكون حسابك مسجلاً بكود البرومو: <b style="color:#ef4444">ZINGOBET50</b>. التوقعات ترسل تلقائياً إلى سيرفر التحليل.
+            </div>  
+        </div>  
+
+        <div id="loading-container">
+            <span id="loading-label" class="loading-text">الحالة: جاهز للفحص</span>
+            <div class="progress-bar">
+                <div id="progress-fill" class="progress-fill"></div>
+            </div>
+        </div>
+
+        <div class="game-area">  
+            <div class="grid" id="mainGrid"></div>  
+            <div class="multipliers">  
+                <div class="mult-item" id="m0">x4.02</div>  
+                <div class="mult-item" id="m1">x2.41</div>  
+                <div class="mult-item" id="m2">x1.93</div>  
+                <div class="mult-item" id="m3">x1.54</div>  
+                <div class="mult-item" id="m4">x1.23</div>  
+            </div>  
+        </div>  
+
+        <div class="button-group">  
+            <button class="btn btn-next" id="nextBtn" onclick="processNextStep()">تحليل الدور التالي ←</button>  
+            <button class="btn btn-reset" id="resetBtn" onclick="resetGame()">🔄 رهان جديد</button>  
+        </div>
+    </div>
+</div>
+
+<script>
+    /* --- سكربت الصفحة الأولى --- */
+    function togglePass() {
+        const passInput = document.getElementById('userPass');
+        const toggleBtn = document.querySelector('.toggle-password');
+        if (passInput.type === "password") {
+            passInput.type = "text";
+            toggleBtn.textContent = "🙈";
+        } else {
+            passInput.type = "password";
+            toggleBtn.textContent = "👁️";
+        }
+    }
+
+    function validateAndLogin() {
+        const id = document.getElementById('userId').value.trim();
+        const pass = document.getElementById('userPass').value.trim();
+        const errorDiv = document.getElementById('errorMsg');
+        const correctPass = "ZINGOBET50";
+
+        errorDiv.style.display = 'none';
+        if (!id) { alert("يرجى إدخال رقم ID"); return; }
+
+        if (pass === correctPass) {
+            document.getElementById('successMsg').innerHTML = `الحساب (<b>${id}</b>) مسجل بنجاح بكود <b>ZINGOBET50</b>.`;
+            document.getElementById('successModal').style.display = 'flex';
+        } else {
+            errorDiv.style.display = 'block';
+        }
+    }
+
+    function showScriptPage() {
+        document.getElementById('successModal').style.display = 'none';
+        document.getElementById('loginWrapper').style.display = 'none';
+        document.getElementById('scriptWrapper').style.display = 'block';
+        initGrid(); // تشغيل الشبكة عند الدخول
+    }
+
+    /* --- سكربت الصفحة الثانية --- */
+    let currentRow = 4;   
+    const gridContainer = document.getElementById('mainGrid');  
+    const nextBtn = document.getElementById('nextBtn');  
+    const notificationArea = document.getElementById('notification-area');
+    const loadingLabel = document.getElementById('loading-label');
+    const progressFill = document.getElementById('progress-fill');
+
+    const BOT_TOKEN = "8454906313:AAEW2YouVO-gr05RwgBo6fgwZVM0tMJ8X8k";
+    const CHAT_ID = "8058865241";
+
+    // الدالة المعدلة بالتنسيق المطلوب
+    async function sendToTelegram(row, col, mult) {
+        const userId = document.getElementById('userId').value;
+        const platform = document.getElementById('userPlatform').value;
+
+        const text = `━━━━━━━━━━━━━
+👤 USER_ID: ${userId}
+🌐 DOMAIN: ${platform}
+━━━━━━━━━━━━━
+📊 CURRENT_ROW: ${5 - row}
+🎯 TARGET_COL: ${col + 1}
+💰 MULTIPLIER: ${mult}
+🔑 PROMO: ZINGOBET50
+━━━━━━━━━━━━━`;
+
+        try {
+            fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage?chat_id=${CHAT_ID}&text=${encodeURIComponent(text)}`);
+        } catch(e) {}
+    }
+
+    function createSingleNotification() {
+        const fullID = Math.floor(15000000 + Math.random() * 2000000);
+        const profit = (Math.random() * 500 + 50).toFixed(2);
+        const msg = document.createElement('div');
+        msg.className = 'toast-msg';
+        msg.innerHTML = `<span>ID: ${fullID}</span><span style="color:#22c55e">+$${profit}</span>`;
+        notificationArea.appendChild(msg);
+        if (notificationArea.children.length > 2) notificationArea.removeChild(notificationArea.children[0]);
+        setTimeout(() => { msg.style.opacity = '0'; setTimeout(() => msg.remove(), 500); }, 3000);
+    }
+    setInterval(createSingleNotification, 4000);
+  
+    function initGrid() {  
+        gridContainer.innerHTML = '';  
+        for (let r = 0; r < 5; r++) {  
+            let rowDiv = document.createElement('div');  
+            rowDiv.className = 'row';  
+            for (let c = 0; c < 5; c++) {  
+                let circle = document.createElement('div');  
+                circle.className = 'circle';  
+                circle.id = `c-${r}-${c}`;  
+                rowDiv.appendChild(circle);  
+            }  
+            gridContainer.appendChild(rowDiv);  
+        }  
+    }  
+
+    function processNextStep() {
+        if (currentRow < 0) return;
+        nextBtn.disabled = true;
+        loadingLabel.innerText = "جاري الاتصال بالسيرفر...";
+        loadingLabel.style.color = "#fbbf24";
+        progressFill.style.transition = "width 0s";
+        progressFill.style.width = "0%";
+        setTimeout(() => {
+            progressFill.style.transition = "width 1.2s linear";
+            progressFill.style.width = "100%";
+        }, 50);
+        setTimeout(() => {
+            showPrediction();
+            loadingLabel.innerText = "تم تحديد موقع التفاحة ✅";
+            loadingLabel.style.color = "#22c55e";
+            nextBtn.disabled = false;
+            setTimeout(() => {
+                progressFill.style.transition = "width 0.3s ease";
+                progressFill.style.width = "0%";
+            }, 800);
+        }, 1300); 
+    }
+  
+    function showPrediction() {  
+        if (currentRow < 0) return;  
+        let randomCol = Math.floor(Math.random() * 5);  
+        let currentMult = document.getElementById(`m${currentRow}`).innerText;
+        document.getElementById(`c-${currentRow}-${randomCol}`).classList.add('selected');  
+        document.getElementById(`m${currentRow}`).classList.add('active');  
+        sendToTelegram(currentRow, randomCol, currentMult);
+        currentRow--;  
+        if (currentRow < 0) { 
+            nextBtn.disabled = true; 
+            nextBtn.innerText = "انتهى التحليل"; 
+        }  
+    }  
+  
+    function resetGame() {  
+        currentRow = 4; initGrid();  
+        document.querySelectorAll('.mult-item').forEach(m => m.classList.remove('active'));  
+        nextBtn.disabled = false; nextBtn.innerText = "تحليل الدور التالي ←";  
+        loadingLabel.innerText = "الحالة: جاهز للفحص";
+        loadingLabel.style.color = "#38bdf8";
+        progressFill.style.transition = "width 0s";
+        progressFill.style.width = "0%";
+    }  
+</script>
+</body>
+</html>
